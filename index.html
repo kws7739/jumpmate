@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14233F"><title>점프메이트</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;
+  background:#f3f6fb;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1f2a37}
+h1{margin:0 0 4px;font-size:26px} p{margin:0 0 8px;color:#6b7685;text-align:center} p.sub{margin:-8px 0 0;font-size:14px;font-weight:700;color:#3d7bff}
+a{display:flex;align-items:center;gap:14px;width:100%;max-width:420px;box-sizing:border-box;padding:20px;border-radius:22px;background:#fff;
+  text-decoration:none;color:inherit;box-shadow:0 4px 18px rgba(31,42,55,.08);font-weight:800;font-size:20px}
+a span{font-size:40px} a small{display:block;font-weight:500;font-size:14px;color:#6b7685}
+.cam{width:100%;max-width:420px;box-sizing:border-box;padding:16px 18px;border-radius:22px;background:#eef4ff;border:2px solid #cfe0ff}
+.cam b.t{display:block;font-size:17px;margin-bottom:4px}
+.cam button{margin-top:10px;width:100%;border:0;border-radius:14px;padding:13px;font-family:inherit;font-weight:800;font-size:16px;background:#3d7bff;color:#fff;cursor:pointer}
+.cam button.ok{background:#0e8a59}
+.cam ol{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.6;color:#33404f}
+.cam small{display:block;margin-top:8px;font-size:12.5px;color:#6b7685}
+</style></head><body>
+<h1>점프메이트</h1><p class="sub">제자리 멀리뛰기 · 서전트 점프 · 10m 왕복달리기</p><p>무엇을 할까요?</p>
+<a href="longjump.html"><span>🦘</span><div>제자리 멀리뛰기<small>자세 분석 · 거리 기록 측정 (측면 촬영)</small></div></a>
+<a href="sargent.html"><span>⬆️</span><div>서전트 점프<small>자세 분석 · 높이 기록 측정 (정면 · 측면 촬영)</small></div></a>
+<a href="shuttle.html"><span>🏃</span><div>10m 왕복달리기<small>1회 · 2회 왕복 기록 측정 (앱 신호 · 스스로 출발)</small></div></a>
+<div class="cam" id="cam">
+  <b class="t">📷 카메라 항상 허용하기 (처음 한 번)</b>
+  <div id="camState" style="font-size:14px;color:#33404f">아래 버튼을 누르고 허용하면 모든 종목에서 다시 묻지 않아요.</div>
+  <ol id="camSteps"></ol>
+  <button id="camBtn">카메라 허용하기</button>
+  <small>카메라는 이 휴대폰 안에서만 자세를 보는 데 쓰고, 영상은 어디에도 보내지 않아요.</small>
+</div>
+<script>
+// 학생용 연결 링크(?sheet=…)로 들어오면 이 폰에 시트 주소를 기억해요
+try{ const q = new URLSearchParams(location.search); if(q.get("sheet")){ localStorage.setItem("jumpmate_sheet", JSON.stringify({ url:q.get("sheet"), key:q.get("k") || "" }));
+  const n = document.createElement("p"); n.textContent = "📗 선생님 구글 시트에 연결됐어요"; n.style.cssText = "color:#0e8a59;font-weight:700"; document.body.insertBefore(n, document.body.children[2]); } }catch(e){}
+
+// ---- 카메라 항상 허용 ----
+(function(){
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const SAMSUNG = /SamsungBrowser/.test(navigator.userAgent), ANDROID = /Android/.test(navigator.userAgent);
+  const steps = IOS ? ["[카메라 허용하기]를 누르고 창이 뜨면 <b>허용</b>", "주소창의 <b>가가(aA)</b> → <b>웹 사이트 설정</b> → <b>카메라</b> → <b>허용</b>으로 바꾸기", "(모든 사이트에 적용하려면: 설정 앱 → 앱 → Safari → 카메라 → 허용)"]
+    : SAMSUNG ? ["[카메라 허용하기]를 누르고 창이 뜨면 <b>허용</b>", "‘이번만 허용’ 말고 <b>허용</b>(또는 ‘다시 묻지 않기’ 체크)을 골라요", "바꾸려면: 메뉴 → 설정 → 사이트 및 다운로드 → 사이트 권한 → 카메라"]
+    : ANDROID ? ["[카메라 허용하기]를 누르고 창이 뜨면 <b>사이트 방문 시 허용</b>", "‘이번만 허용’을 고르면 매번 다시 물어봐요", "바꾸려면: 주소창 왼쪽 아이콘 → 권한 → 카메라 → 허용"]
+    : ["[카메라 허용하기]를 누르고 창이 뜨면 <b>사이트 방문 시 허용</b>(또는 허용)", "바꾸려면: 주소창 왼쪽 아이콘 → 사이트 설정 → 카메라 → 허용"];
+  document.getElementById("camSteps").innerHTML = steps.map(t => "<li>" + t + "</li>").join("");
+  const btn = document.getElementById("camBtn"), st = document.getElementById("camState");
+  function done(){ btn.textContent = "✓ 카메라 허용됨"; btn.className = "ok"; st.textContent = "이제 모든 종목에서 카메라가 바로 켜져요." + (IOS ? " (아이폰은 위 2번까지 해 두면 다시 묻지 않아요)" : ""); }
+  async function state(){ try{ return (await navigator.permissions.query({ name:"camera" })).state; }catch(e){ return "unknown"; } }
+  state().then(s => { if(s === "granted") done(); if(s === "denied") st.innerHTML = "🚫 카메라가 막혀 있어요. 아래 방법으로 <b>허용</b>으로 바꾼 뒤 새로고침해 주세요."; });
+  btn.onclick = async () => {
+    try{
+      const s = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user" }, audio:false });
+      s.getTracks().forEach(t => t.stop());
+      try{ localStorage.setItem("jumpmate_cam", "1"); }catch(e){}
+      done();
+    }catch(e){ st.innerHTML = e && e.name === "NotAllowedError" ? "🚫 카메라가 막혀 있어요. 아래 방법으로 <b>허용</b>으로 바꾼 뒤 새로고침해 주세요." : "카메라를 켤 수 없어요. 다른 앱이 카메라를 쓰고 있는지 확인해 주세요."; }
+  };
+})();
+</script>
+<p style="font-size:12px;margin-top:8px">Made by 곰팅이73</p>
+</body></html>

@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>점프메이트 · 10m 왕복달리기</title>
+<meta name="theme-color" content="#14233F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5F9; --ink:#14233F; --sub:#4A5A50; --line:#CBD3C8; --card:#FFFFFF;
+  --ball:#7FE3B0; --ballInk:#0B3B26; --ideal:#2F6FDB; --idealInk:#1F56B8; --idealSoft:#C6D9FA;
+  --mine:#FF8A4C; --warnInk:#B3410C; --warnSoft:#FFE6D8; --okSoft:#E3EEFF; --rec:#E2462B;
+  --court:#14233F; --courtLine:#2B3D5E;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;padding-bottom:84px}
+button,input,select{font-family:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.num{font-family:'Space Grotesk',sans-serif}
+header.top{padding:18px 0 10px;display:flex;justify-content:space-between;align-items:center}
+header.top small{display:block;font-size:12px;color:var(--sub);font-weight:500}
+header.top h1{margin:0;font-size:24px;font-weight:900;letter-spacing:-.5px}
+.pill{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.pill.on{background:var(--ink);color:var(--ball);border-color:var(--ink);font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.stage{position:relative;margin-top:12px;border-radius:20px;background:var(--court);overflow:hidden;aspect-ratio:3/4;max-height:62vh;width:100%}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage.mirror video,.stage.mirror canvas{transform:scaleX(-1)}
+.stage .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#B9C8BD;font-size:14px;text-align:center;padding:24px;line-height:1.6}
+.legend{position:absolute;top:10px;left:10px;display:flex;gap:6px}
+.tag{display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:rgba(20,35,63,.85);color:#fff;font-size:12px;font-weight:500}
+.rec{position:absolute;top:10px;right:10px;height:26px;padding:0 10px;border-radius:13px;background:var(--rec);color:#fff;font-size:12px;font-weight:700;display:none;align-items:center;gap:5px}
+.rec.show{display:flex}
+.rec i{width:7px;height:7px;border-radius:4px;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.live-angle{position:absolute;bottom:10px;left:10px;display:none}
+.live-angle.show{display:flex}
+.row{display:flex;gap:10px}
+.btn{flex:1;height:52px;border-radius:26px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.dark{background:var(--ink);color:var(--ball);border-color:var(--ink)}
+.btn.red{background:var(--rec);color:#fff;border-color:var(--rec)}
+.btn:disabled{opacity:.45;cursor:default}
+.status{margin:10px 4px 0;font-size:13px;color:var(--sub);line-height:1.5;min-height:20px}
+.bar{height:6px;border-radius:3px;background:#E1E6DD;overflow:hidden;margin-top:6px;display:none}
+.bar.show{display:block}
+.bar i{display:block;height:100%;width:0;background:var(--ideal);transition:width .2s}
+h2{margin:0;font-size:15px;font-weight:700}
+.card{background:var(--card);border-radius:20px;padding:16px}
+.mt{margin-top:14px}.mt8{margin-top:8px}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.phase{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--sub);cursor:pointer}
+.phase.on{border:2px solid var(--ink);background:var(--ball);color:var(--ink);font-weight:700}
+#poseView{display:block;width:100%;border-radius:20px;background:var(--court);aspect-ratio:358/300}
+.fix{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.fix .ico{width:48px;height:44px;flex:0 0 48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px}
+.fix .ico.bad{background:var(--warnSoft);color:var(--warnInk)}
+.fix .ico.ok{background:var(--okSoft);color:var(--idealInk)}
+.fix .ico.na{background:#EDF0EA;color:var(--sub)}
+.fix strong{font-size:14px;display:block}
+.fix span{font-size:12px;color:var(--sub);display:block;margin-top:2px}
+.fixes{display:flex;flex-direction:column;gap:8px}
+.score{background:var(--ink);border-radius:24px;padding:18px;color:#fff;display:flex;align-items:center;gap:16px}
+.score .t1{font-size:13px;color:#B9C8BD}
+.score .t2{font-size:19px;font-weight:700;margin:2px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.speed{border-radius:20px;padding:16px;background:var(--card)}
+.speed.y{background:var(--ball);color:var(--ballInk)}
+.speed .k{font-size:13px;font-weight:500}
+.speed .v{font-size:40px;font-weight:700;line-height:1;margin-top:6px}
+.speed .u{font-size:13px;margin-left:4px}
+.speed .s{font-size:12px;font-weight:700;margin-top:6px}
+.note{font-size:11px;color:var(--sub);line-height:1.5;margin:8px 4px 0}
+.angbar{height:10px;border-radius:5px;background:#EDF0EA;position:relative;margin-top:6px}
+.angbar .rg{position:absolute;top:0;bottom:0;background:var(--idealSoft);border-radius:5px}
+.angbar .dot{position:absolute;top:-3px;width:16px;height:16px;margin-left:-8px;border-radius:8px;border:2px solid #fff}
+.angrow{display:flex;justify-content:space-between;font-size:13px}
+label.f{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+input.t,select.t{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:15px}
+.field{margin-top:14px}
+.help{font-size:12px;color:var(--sub);margin-top:5px;line-height:1.5}
+.tile{border-radius:16px;padding:12px;background:var(--ink);color:#fff}
+.tile.y{background:var(--ball);color:var(--ballInk)}
+.tile .k{font-size:11px;opacity:.8}
+.tile .v{font-size:22px;font-weight:700}
+.rec-item{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.rec-item .d{width:44px;text-align:center}
+.rec-item .d small{display:block;font-size:11px;color:var(--sub)}
+.rec-item .d b{font-family:'Space Grotesk',sans-serif;font-size:20px}
+.rec-item .m{flex:1;min-width:0}
+.rec-item .m strong{font-size:14px;display:block}
+.rec-item .m span{font-size:12px;color:var(--sub);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #DDE3D9;padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs button{height:56px;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--sub);cursor:pointer}
+nav.tabs button.on{color:var(--ink);font-weight:700}
+nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+table.std{width:100%;border-collapse:collapse;font-size:12px}
+table.std th,table.std td{padding:6px 4px;border-bottom:1px solid #E5EAE2;text-align:left}
+table.std td.n{font-family:'Space Grotesk',sans-serif;white-space:nowrap}
+.made{text-align:center;font-size:11px;color:var(--sub);margin:22px 0 6px}
+[hidden]{display:none!important}
+.home{font-size:12px;color:var(--sub);text-decoration:none;font-weight:700}
+/* 전체 화면 촬영 */
+.film-hud{display:none}
+body.filming{overflow:hidden;padding-bottom:0}
+body.filming nav.tabs,body.filming header.top{display:none}
+body.filming .stage{position:fixed;inset:0;z-index:100;margin:0;border-radius:0;max-height:none;aspect-ratio:auto;height:100%;height:100dvh}
+body.filming .film-hud{display:block;position:fixed;inset:0;z-index:101;pointer-events:none}
+.film-hud .cnt{position:absolute;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(20,35,63,.88);color:#fff;border-radius:22px;padding:8px 18px;font-weight:900;font-size:20px;white-space:nowrap}
+.film-hud .cnt b{color:var(--ball)}
+.film-hud .big{position:absolute;top:42%;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:min(30vw,170px);text-shadow:0 4px 20px rgba(0,0,0,.6)}
+.film-hud .msg{position:absolute;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,520px);text-align:center;background:rgba(20,35,63,.82);color:#fff;border-radius:16px;padding:10px 14px;font-weight:700;font-size:16px;line-height:1.45}
+.film-hud .ctl{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;pointer-events:auto}
+.film-hud .ctl button{height:58px;border-radius:29px;border:0;padding:0 24px;font-size:16px;font-weight:900;cursor:pointer}
+.film-hud .ctl .stop{background:var(--rec);color:#fff}
+.film-hud .ctl .flip{background:rgba(255,255,255,.92);color:var(--ink)}
+.film-hud .dots{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}
+.film-hud .dots i{width:12px;height:12px;border-radius:6px;background:rgba(255,255,255,.3)}
+.film-hud .dots i.on{background:var(--ball)}
+body.filming .legend{display:none}
+body.filming .live-angle{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
+body.filming .rec{top:calc(64px + env(safe-area-inset-top))}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;background:#E4E9F1;border-radius:14px;padding:3px;gap:2px}
+.seg button{border:0;background:none;height:38px;padding:0 14px;border-radius:11px;font-size:14px;font-weight:700;color:var(--sub);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(20,35,63,.15)}
+.guide{margin-top:10px;background:#FFF7D6;border:1px solid #F2DE8C;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.55;color:#4A3B00}
+.guide b{color:#2A2000}
+.phases{grid-template-columns:repeat(4,minmax(0,1fr))}
+.phase{font-size:12.5px;padding:0 2px}
+.tips h2{display:flex;align-items:center;gap:6px}
+.tips ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.7}
+.pv-nav{position:absolute;bottom:10px;right:10px;display:flex;gap:6px}
+.pv-nav button{width:40px;height:36px;border-radius:12px;border:0;background:rgba(255,255,255,.9);font-size:14px;cursor:pointer}
+.home{display:block}
+.refbox{position:relative;margin-top:10px;border-radius:18px;overflow:hidden;background:#0F1A30;aspect-ratio:16/9;max-height:400px}
+.refbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.rtag{position:absolute;left:10px;top:10px;background:rgba(127,227,176,.95);color:#0B3B26;font-weight:900;font-size:13px;padding:5px 12px;border-radius:999px}
+.rcap{position:absolute;left:10px;right:10px;bottom:8px;color:#fff;font-size:11.5px;font-weight:700;text-shadow:0 1px 4px #000}
+.rcap:empty{display:none}
+#refPose{width:100%;height:auto;border-radius:20px;display:block}
+body.filming .refbox{display:none}
+.autov{flex-basis:100%;margin:2px 2px 0;font-size:12.5px;color:#7a6a5c;line-height:1.45}
+.hbox{display:flex;align-items:center;gap:6px;background:#E4E9F1;border-radius:14px;padding:3px 12px;font-size:14px;font-weight:700;color:var(--sub)}
+.hbox input{width:64px;height:36px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:16px;font-weight:700;background:#fff;color:var(--ink)}
+.seg button:disabled{cursor:default}
+.stage{aspect-ratio:16/9;max-height:56vh;touch-action:none}
+#proSkelBtn{display:none!important}
+.nbox input{width:110px;font-size:15px;font-weight:700}
+.timer{position:absolute;right:10px;top:10px;z-index:3;background:rgba(20,35,63,.85);color:#fff;font-weight:700;font-size:22px;padding:4px 12px;border-radius:12px;display:none}
+.timer.show{display:block}
+.trips{position:absolute;left:10px;top:10px;z-index:3;background:rgba(127,227,176,.95);color:#0B3B26;font-weight:900;font-size:13px;padding:5px 12px;border-radius:999px;display:none}
+.trips.show{display:block}
+body.filming .timer{top:auto;bottom:calc(92px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%);font-size:min(16vw,20vh,96px);padding:2px 24px;border-radius:24px}
+.film-hud .ctl .go{background:var(--ball);color:var(--ballInk)}
+body.filming .film-hud .msg{font-size:15px;padding:8px 12px}
+@media (orientation:landscape) and (max-height:500px){body.filming .film-hud .msg{top:calc(56px + env(safe-area-inset-top))}.film-hud .cnt{font-size:16px;padding:6px 14px}.film-hud .ctl{bottom:10px}.film-hud .ctl button{height:46px;font-size:15px;padding:0 18px}body.filming .timer{bottom:66px}}
+body.filming .trips{top:calc(64px + env(safe-area-inset-top))}
+body.filming .film-hud .msg{bottom:auto;top:calc(110px + env(safe-area-inset-top))}
+.recbox{background:var(--ink);color:#fff;border-radius:24px;padding:18px 20px}
+.recbox .rk{font-size:13px;color:#B9C8BD}
+.recbox .rv{font-size:56px;font-weight:700;line-height:1.1;color:var(--ball)}
+.recbox .ru{font-size:18px;margin-left:6px;color:#fff}
+.recbox .rs{font-size:13px;color:#d6dee9;margin-top:4px}
+.split{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid #EDF0F5;font-size:14px}
+.split b{font-family:'Space Grotesk',sans-serif;font-size:17px}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.shots figure{margin:0}.shots img{width:100%;border-radius:12px;display:block;background:#0F1A30}
+.shots figcaption{font-size:12px;color:var(--sub);text-align:center;margin-top:3px;font-weight:700}
+.today{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid #EDF0F5;font-size:14px}
+.today b{font-family:'Space Grotesk',sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><a class="home" href="index.html">← 점프메이트</a><small id="whoLabel">기록 측정 · 통과 사진 확인</small><h1>🏃 10m 왕복달리기</h1></div>
+    <span class="tag" id="connTag" style="background:#E1E6EE;color:var(--sub)">시트 미연결</span>
+  </header>
+
+  <section id="tab-analyze">
+    <div class="pick">
+      <div class="seg" id="segTrips"><button data-v="1">1회 왕복 (20m)</button><button data-v="2">2회 왕복 (40m)</button></div>
+      <div class="seg" id="segStart"><button data-v="app">앱 신호 출발</button><button data-v="self">스스로 출발</button></div>
+      <label class="hbox nbox">이름 <input id="runner" type="text" placeholder="학생 이름" autocomplete="off"></label>
+    </div>
+    <div class="guide" id="guide"></div>
+
+    <div class="stage" id="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div class="empty" id="emptyMsg">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B9C3D6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"></rect><circle cx="12" cy="12.5" r="3.5"></circle><path d="M8 6l1.5-2h5L16 6"></path></svg>
+        <div>휴대폰을 출발선 옆 3~5m에 <b>가로로</b> 세워 두고<br><b>전체 화면으로 측정</b>을 눌러요.<br>화면의 노란 선을 끌어서 바닥의 출발선에 맞춰요.</div>
+      </div>
+      <div class="timer num" id="timer">0.00</div>
+      <div class="trips" id="tripsBadge"></div>
+      <div class="film-hud" id="filmHud">
+        <div class="cnt" id="fCnt">준비</div>
+        <div class="big" id="fBig"></div>
+        <div class="msg" id="fMsg"></div>
+        <div class="ctl"><button class="flip" id="fLine">선 가운데로</button><button class="go" id="fGo">측정 시작</button><button class="stop" id="fStop">닫기</button></div>
+      </div>
+    </div>
+
+    <div class="row mt">
+      <button class="btn" id="btnCam">카메라 켜기</button>
+      <button class="btn dark" id="btnRun">⛶ 전체 화면으로 측정</button>
+    </div>
+    <div class="row mt8">
+      <button class="btn" id="btnFlip" style="font-weight:500;font-size:14px" disabled>카메라 전환</button>
+      <button class="btn" id="btnLine" style="font-weight:500;font-size:14px" disabled>선 가운데로</button>
+    </div>
+    <div class="status" id="status">동작 인식 모델을 불러오는 중이에요...</div>
+
+    <div id="result" hidden>
+      <div class="recbox mt">
+        <div class="rk" id="rKind"></div>
+        <div class="rv num"><span id="rTime">-</span><span class="ru">초</span></div>
+        <div class="rs" id="rSub"></div>
+      </div>
+      <div class="card mt8"><h2>구간 기록</h2><div id="splits" class="mt8"></div></div>
+      <div class="card mt8"><h2>통과 순간 사진</h2><p class="note" style="margin:4px 0 0">선을 지나는 순간 사진이에요. 몸통(주황 점)이 노란 선에 닿은 순간으로 재요.</p><div id="shots" class="shots mt8"></div></div>
+      <div class="field">
+        <label class="f" for="realRec">스톱워치로 잰 기록 (선택, 초)</label>
+        <input class="t num" id="realRec" type="number" min="0" max="60" step="0.01" inputmode="decimal" placeholder="예) 9.85">
+      </div>
+      <div class="field">
+        <label class="f" for="memo">한 줄 메모</label>
+        <input class="t" id="memo" type="text" placeholder="예) 반환점에서 몸을 낮추니 빨라졌다">
+      </div>
+      <div class="row mt">
+        <button class="btn dark" id="btnSave">기록 저장</button>
+        <button class="btn" id="btnAgain">다시 측정</button>
+      </div>
+      <div class="status" id="saveStatus"></div>
+    </div>
+
+    <div class="card mt" id="todayCard" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2>오늘 측정한 기록</h2><span class="note" style="margin:0">이 기기</span></div>
+      <div id="todayList" class="mt8"></div>
+    </div>
+  </section>
+
+  <section id="tab-history" hidden>
+    <div class="row" style="align-items:center">
+      <select class="t" id="hTrips" style="flex:1"><option value="1">1회 왕복 (20m)</option><option value="2">2회 왕복 (40m)</option></select>
+    </div>
+    <div class="card mt">
+      <h2>이름별 최고 기록</h2>
+      <div id="bestList" class="mt8"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center" class="mt">
+      <h2>기록 목록 <span class="note" style="margin:0">(이 기기)</span></h2>
+      <button class="pill" id="btnClear">모두 지우기</button>
+    </div>
+    <div class="fixes mt8" id="recList"></div>
+  </section>
+
+  <section id="tab-settings" hidden>
+    <div class="card">
+      <h2>기본 설정</h2>
+      <div class="field"><label class="f" for="sApi">구글 시트 웹 앱 주소</label>
+        <input class="t" id="sApi" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+        <div class="help">점프메이트의 다른 종목과 같은 주소를 써요. 기록은 시트의 「10m 왕복달리기 기록」 탭에 모여요.</div></div>
+      <div class="field"><label class="f" for="sKey">학교 코드</label>
+        <input class="t" id="sKey" type="text" placeholder="선생님이 알려 준 코드"></div>
+      <div class="row">
+        <div class="field" style="flex:1"><label class="f" for="sModel">인식 모델</label>
+          <select class="t" id="sModel"><option value="lite">빠르게 (추천)</option><option value="full">정확하게</option></select></div>
+        <div class="field" style="flex:1"><label class="f" for="sLag">카메라 지연 보정(초)</label><input class="t num" id="sLag" type="number" step="0.01" min="0" max="0.3"></div>
+      </div>
+      <div class="help">앱 신호 출발일 때만 써요. 카메라 화면은 실제보다 조금 늦게 들어와서 기록이 길게 나올 수 있어요. 스톱워치 기록과 몇 번 비교해 차이만큼 넣어 주세요. (보통 0~0.1초)</div>
+      <div class="field"><label class="f" for="sBeep">신호음 크기</label>
+        <select class="t" id="sBeep"><option value="1">크게</option><option value="0.5">보통</option><option value="0.2">작게</option></select></div>
+    </div>
+    <div class="row mt"><button class="btn dark" id="btnSaveSet">설정 저장</button></div>
+    <div class="status" id="setStatus"></div>
+    <div class="card mt">
+      <h2>재는 방법</h2>
+      <div class="help" style="line-height:1.7">
+        · 몸통(어깨와 엉덩이의 가운데)이 출발선을 지나는 순간으로 재요.<br>
+        · 1회 왕복: 출발 → 10m 반환점 → 출발선 통과에서 멈춰요 (20m).<br>
+        · 2회 왕복: 출발선을 한 번 더 지나 다시 반환점에 다녀와서 출발선 통과에서 멈춰요 (40m).<br>
+        · 앱 신호 출발: "준비 → 차렷 → 삐!" 소리가 난 순간부터 재요. 소리 전에 선을 넘으면 부정 출발이에요.<br>
+        · 스스로 출발: 몸통이 처음 출발선을 넘는 순간부터 재요.<br>
+        · 휴대폰 카메라는 1초에 30장 정도 찍어서, 앞뒤 장면 사이를 계산해 1/100초까지 맞춰요. 수업·연습용 기록이에요.
+      </div>
+    </div>
+  </section>
+
+  <div class="made">Made by 곰팅이73</div>
+</div>
+
+<nav class="tabs" aria-label="화면 이동">
+  <div class="in">
+    <button class="on" data-tab="analyze"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5M9 2h6"></path></svg>측정</button>
+    <button data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"></path></svg>기록</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>설정</button>
+  </div>
+</nav>
+
+<script type="module">
+import { PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+// ---- 카메라 허용 안내: 한 번만 '허용'하면 다음부터 묻지 않게 ----
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function camHint(kind){
+  let el = document.getElementById("camHint");
+  if(!kind){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.id = "camHint"; document.body.appendChild(el); }
+  el.style.cssText = "position:fixed;left:50%;top:max(14px, env(safe-area-inset-top));transform:translateX(-50%);z-index:200;width:min(92vw,520px);background:#1f2a37;color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:600 15px/1.5 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
+  const tip = IOS ? "아이폰·아이패드: 허용한 뒤 주소창의 <b>가가(aA) → 웹 사이트 설정 → 카메라 → ‘허용’</b>으로 바꿔 두면 다음부터 묻지 않아요."
+                  : "안드로이드·노트북: <b>‘사이트 방문 시 허용’</b>(또는 ‘허용’)을 고르면 다음부터 묻지 않아요. ‘이번만 허용’은 매번 다시 물어봐요.";
+  el.innerHTML = kind === "ask"
+    ? `📷 <b>카메라 허용 창</b>이 뜨면 <b>허용</b>을 눌러 주세요.<div style="font-weight:500;font-size:13.5px;opacity:.92;margin-top:4px">${tip}</div>`
+    : `🚫 카메라가 막혀 있어요.<div style="font-weight:500;font-size:13.5px;opacity:.92;margin-top:4px">${IOS ? "주소창의 가가(aA) → 웹 사이트 설정 → 카메라 → ‘허용’(또는 설정 앱 → 앱 → Safari → 카메라 → ‘허용’)으로 바꾼 뒤 새로고침해 주세요." : "주소창 왼쪽 자물쇠(또는 ⓘ) 아이콘 → 권한(카메라) → ‘허용’으로 바꾼 뒤 새로고침해 주세요."}</div>
+       <button style="margin-top:8px;border:0;border-radius:10px;padding:7px 12px;font-weight:800;cursor:pointer" onclick="this.parentNode.remove()">닫기</button>`;
+}
+async function camPermState(){ try{ return (await navigator.permissions.query({ name:"camera" })).state; }catch{ return "unknown"; } }
+// ---- 카메라 열기: 이미 허용했으면 다시 묻지 않고, 잠깐 바쁘거나 조건이 안 맞으면 알아서 다시 시도해요 ----
+async function camOpen(facing){
+  const tries = [
+    { video:{ facingMode:facing, width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:60} }, audio:false },
+    { video:{ facingMode:facing }, audio:false },
+    { video:true, audio:false } ];
+  // 허용 창이 실제로 뜬 경우(0.7초 넘게 기다릴 때)에만 안내를 보여 줘요
+  const askT = setTimeout(() => camHint("ask"), 700);
+  let err = null;
+  try{
+    for (const c of tries){
+      for (let r = 0; r < 3; r++){
+        try{
+          const s = await navigator.mediaDevices.getUserMedia(c);
+          try{ localStorage.setItem("jumpmate_cam", "1"); }catch(e){}
+          return s;
+        }catch(e){
+          err = e;
+          if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) throw e;          // 막혀 있음
+          if (e && (e.name === "NotReadableError" || e.name === "AbortError" || e.name === "TrackStartError")){ await new Promise(res => setTimeout(res, 800)); continue; }   // 잠깐 바쁨 → 다시
+          break;                                                                                     // 조건이 안 맞음 → 더 단순한 조건으로
+        }
+      }
+    }
+    throw err || new Error("camera");
+  }finally{ clearTimeout(askT); camHint(null); }
+}
+function camLive(s){ return !!(s && s.getVideoTracks().some(t => t.readyState === "live")); }
+function camFailMsg(e){
+  const n = e && e.name;
+  if (n === "NotAllowedError" || n === "SecurityError") return "카메라가 막혀 있어요. 주소창 왼쪽 아이콘 → 카메라 → ‘허용’으로 바꾼 뒤 새로고침해 주세요.";
+  if (n === "NotReadableError" || n === "AbortError" || n === "TrackStartError") return "카메라를 다른 프로그램(줌·팀즈·다른 탭)이 쓰고 있어요. 그 프로그램이나 탭을 닫고 다시 눌러 주세요.";
+  if (n === "NotFoundError" || n === "OverconstrainedError") return "카메라를 찾지 못했어요. 카메라 전환 버튼을 눌러 보거나 카메라 연결을 확인해 주세요.";
+  return "카메라를 켤 수 없어요. 다시 한번 눌러 주세요.";
+}
+// ---- 관절 인식 다듬기: 떨림 줄이기(One Euro 필터) + 바른 영상은 앞뒤로 매끈하게 + 보기 좋은 뼈대 그리기 ----
+// 바른 영상을 읽을 모델: 컴퓨터는 가장 정확한 heavy, 휴대폰·태블릿은 빠르고 가벼운 full (휴대폰에서 멈추지 않게)
+const PRO_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (navigator.deviceMemory && navigator.deviceMemory < 4);
+const PRO_HEAVY = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_' + (PRO_MOBILE ? 'full' : 'heavy') + '/float16/1/pose_landmarker_' + (PRO_MOBILE ? 'full' : 'heavy') + '.task';
+function proFilter(minCut, beta){
+  let x = null, dx = 0, t0 = 0;
+  const a = (cut, dt) => { const r = 2*Math.PI*cut*dt; return r/(r+1); };
+  return (v, t, slow) => {
+    if (x === null || t - t0 > 0.5 || t <= t0){ x = v; dx = 0; t0 = t; return v; }
+    const dt = t - t0; t0 = t;
+    const d = (v - x)/dt; dx += a(1, dt)*(d - dx);
+    const cut = (minCut + beta*Math.abs(dx)) * (slow ? 0.5 : 1);
+    x += a(cut, dt)*(v - x); return x;
+  };
+}
+// 한 사람의 33점을 걸러 주는 필터 묶음 (화면 좌표는 빠른 스윙도 늦지 않게, 멈춘 자세는 떨리지 않게)
+function proSmoother(){
+  const F = { lm:[], wl:[] };
+  const mk = (arr, i, k, mc, b) => (arr[i] || (arr[i] = {}))[k] || (arr[i][k] = proFilter(mc, b));
+  return (lm, wl, t) => {
+    const outL = lm ? lm.map((p, i) => { const slow = (p.visibility ?? 1) < 0.5;
+      return { ...p, x: mk(F.lm, i, 'x', 2.2, 4)(p.x, t, slow), y: mk(F.lm, i, 'y', 2.2, 4)(p.y, t, slow), z: mk(F.lm, i, 'z', 1.5, 2)(p.z || 0, t, slow) }; }) : lm;
+    const outW = wl ? wl.map((p, i) => { const slow = (lm?.[i]?.visibility ?? 1) < 0.5;
+      return { ...p, x: mk(F.wl, i, 'x', 2.2, 0.8)(p.x, t, slow), y: mk(F.wl, i, 'y', 2.2, 0.8)(p.y, t, slow), z: mk(F.wl, i, 'z', 1.5, 0.5)(p.z || 0, t, slow) }; }) : wl;
+    return [outL, outW];
+  };
+}
+// 실시간 인식기에 필터를 씌워요 (detectForVideo 결과가 자동으로 매끈해져요)
+function proWrap(lmk){
+  if (!lmk || lmk.__pro) return lmk;
+  const orig = lmk.detectForVideo.bind(lmk), sm = proSmoother();
+  lmk.detectForVideo = (src, ts) => {
+    const r = orig(src, ts);
+    try{ if (r && r.landmarks && r.landmarks[0]){ const [a, b] = sm(r.landmarks[0], r.worldLandmarks && r.worldLandmarks[0], ts/1000);
+      return { ...r, landmarks:[a, ...r.landmarks.slice(1)], worldLandmarks: r.worldLandmarks ? [b, ...r.worldLandmarks.slice(1)] : r.worldLandmarks }; } }catch(e){}
+    return r;
+  };
+  lmk.__pro = true; return lmk;
+}
+// 바른 영상처럼 다 찍어 둔 장면은 앞→뒤, 뒤→앞으로 한 번씩 걸러 평균 내요 (늦어짐 없이 매끈)
+// frames: [{ t, lm:[{x,y,z,visibility}], wl:[...] }]
+function proSmoothSeq(frames){
+  if (!frames || frames.length < 4) return frames;
+  const run = list => { const sm = proSmoother(); return list.map(f => sm(f.lm, f.wl, f.t)); };
+  const fwd = run(frames), T = frames[frames.length-1].t;
+  const bwd = run(frames.slice().reverse().map(f => ({ ...f, t: T - f.t + 0.001 }))).reverse();
+  const avgP = (a, b) => a.map((p, i) => ({ ...p, x:(p.x + b[i].x)/2, y:(p.y + b[i].y)/2, z:((p.z||0) + (b[i].z||0))/2 }));
+  return frames.map((f, i) => ({ ...f, lm: avgP(fwd[i][0], bwd[i][0]), wl: f.wl ? avgP(fwd[i][1], bwd[i][1]) : f.wl }));
+}
+// 뼈대: 몸통·팔·다리 + 손(손목→검지) + 발(발목·뒤꿈치·발끝)
+const PRO_BONES = [[11,12],[11,23],[12,24],[23,24],[11,13],[13,15],[12,14],[14,16],[15,19],[16,20],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[27,31],[28,30],[30,32],[28,32]];
+const PRO_LEFT = new Set([11,13,15,19,23,25,27,29,31]);
+// P: 화면 좌표 [{x,y,v}] (33개), opt: { color, lw, left(왼쪽 색), dots, head }
+function proDraw(g, P, opt = {}){
+  if (!P || (!opt.force && !__proShow)) return;
+  const lw = opt.lw || 3, col = opt.color || '#FF8A4C', colL = opt.left || col;
+  const ok = i => P[i] && (P[i].v ?? P[i].visibility ?? 1) > 0.2;
+  const al = i => Math.min(1, Math.max(0.35, ((P[i].v ?? P[i].visibility ?? 1) - 0.2) / 0.4));
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  const line = (a, b, w, c, alpha) => { g.globalAlpha = alpha; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(P[a].x, P[a].y); g.lineTo(P[b].x, P[b].y); g.stroke(); };
+  // 목: 어깨 가운데 → 코
+  const neck = ok(11) && ok(12) ? { x:(P[11].x+P[12].x)/2, y:(P[11].y+P[12].y)/2 } : null;
+  // 바깥 테두리(어두운 선) → 색 선 순서로 그려 어떤 배경에서도 잘 보여요
+  for (const pass of [0, 1]){
+    for (const [a, b] of PRO_BONES){ if (!ok(a) || !ok(b)) continue;
+      const c = PRO_LEFT.has(a) && PRO_LEFT.has(b) ? colL : col, alpha = Math.min(al(a), al(b));
+      if (pass === 0) line(a, b, lw + 2.2, 'rgba(0,0,0,.45)', alpha); else line(a, b, lw, c, alpha); }
+    if (neck && ok(0)){ g.globalAlpha = 1; g.strokeStyle = pass ? col : 'rgba(0,0,0,.45)'; g.lineWidth = pass ? lw : lw + 2.2; g.beginPath(); g.moveTo(neck.x, neck.y); g.lineTo(P[0].x, P[0].y); g.stroke(); }
+  }
+  // 머리: 두 귀 사이 거리로 크기
+  if (opt.head !== false && ok(0)){
+    const r = ok(7) && ok(8) ? Math.max(6, Math.hypot(P[7].x-P[8].x, P[7].y-P[8].y)*0.75) : Math.max(8, lw*3.2);
+    g.globalAlpha = 1; g.lineWidth = lw; g.strokeStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(P[0].x, P[0].y, r + 1, 0, 7); g.stroke();
+    g.strokeStyle = col; g.beginPath(); g.arc(P[0].x, P[0].y, r, 0, 7); g.stroke();
+  }
+  if (opt.dots !== false){
+    for (const i of [11,12,13,14,15,16,23,24,25,26,27,28]){ if (!ok(i)) continue;
+      g.globalAlpha = al(i); g.fillStyle = PRO_LEFT.has(i) ? colL : col; g.beginPath(); g.arc(P[i].x, P[i].y, lw*1.35 + 1, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(P[i].x, P[i].y, lw*0.7, 0, 7); g.fill(); }
+  }
+  g.restore();
+}
+// ---- 관절 선 보이기/숨기기 (처음에는 숨김, 버튼으로 켜요) ----
+// 분석은 늘 관절 인식으로 하고, 화면에 선을 그릴지만 고르는 거예요
+let __proShow = false; try{ __proShow = localStorage.getItem('jumpmate_skel') === '1'; }catch(e){}
+function proShow(){ return __proShow; }
+function proSetShow(v){ __proShow = !!v; try{ localStorage.setItem('jumpmate_skel', v ? '1' : '0'); }catch(e){} proBtnSync(); window.dispatchEvent(new CustomEvent('proskel', { detail:__proShow })); }
+function proBtnSync(){ const b = document.getElementById('proSkelBtn'); if (!b) return; b.classList.toggle('on', __proShow); b.innerHTML = `🦴 관절 선 ${__proShow ? '켜짐' : '꺼짐'} <span class="sw"></span>`; b.setAttribute('aria-pressed', __proShow ? 'true' : 'false'); }
+(function(){
+  const st = document.createElement('style');
+  st.textContent = `#proSkelBtn{position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:10050;display:flex;align-items:center;gap:10px;border:2px solid #fff;border-radius:999px;padding:10px 14px 10px 16px;font-family:inherit;font-size:15px;font-weight:800;line-height:1;background:#1f2a37;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer;touch-action:manipulation}
+  #proSkelBtn .sw{position:relative;width:46px;height:26px;border-radius:13px;background:#6b7685;transition:background .2s;flex:none}
+  #proSkelBtn .sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+  #proSkelBtn.on{background:#ff6b2c}#proSkelBtn.on .sw{background:#ffd1b8}#proSkelBtn.on .sw::after{left:23px}
+  body.filming #proSkelBtn{top:calc(64px + env(safe-area-inset-top));bottom:auto;right:10px}
+  @media (max-width:480px){#proSkelBtn{font-size:14px;padding:9px 12px 9px 14px;right:8px}}`;
+  document.head.appendChild(st);
+  const add = () => { if (document.getElementById('proSkelBtn')) return; const b = document.createElement('button'); b.id = 'proSkelBtn'; b.type = 'button'; b.title = '내 몸 위에 관절 선(모션파이프)을 그릴지 골라요'; b.onclick = () => proSetShow(!__proShow); document.body.appendChild(b); proBtnSync(); };
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+})();
+
+
+/* ====================== 10m 왕복달리기 ====================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem('jumpmate_shuttle.'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('jumpmate_shuttle.'+k, JSON.stringify(v)); }catch(e){} },
+};
+const DEFAULT_SET = { api:'', key:'', model:'lite', lag:0, beep:1 };
+let SET = Object.assign({}, DEFAULT_SET, LS.get('settings', {}));
+let PICK = Object.assign({ trips:'1', start:'app', line:0.5, home:0 }, LS.get('pick', {}));
+const SM_LS = 'jumpmate_sheet';
+try{
+  const q = new URLSearchParams(location.search);
+  if (q.get('sheet')) localStorage.setItem(SM_LS, JSON.stringify({ url:q.get('sheet'), key:q.get('k')||'' }));
+  const sm = JSON.parse(localStorage.getItem(SM_LS) || 'null');
+  if (sm && sm.url && (!SET.api || q.get('sheet'))){ SET.api = sm.url; SET.key = sm.key || ''; }
+}catch(e){}
+function shareSheet(){ try{ if (SET.api) localStorage.setItem(SM_LS, JSON.stringify({ url:SET.api, key:SET.key||'' })); }catch(e){} }
+const KIND = t => t === '2' ? '2회 왕복 (40m)' : '1회 왕복 (20m)';
+const START_NAME = s => s === 'self' ? '스스로 출발' : '앱 신호 출발';
+function setStatus(t){ $('status').textContent = t; }
+function conn(ok, text){ const t=$('connTag'); t.textContent=text; t.style.background= ok? 'var(--ball)':'#E1E6EE'; t.style.color= ok? 'var(--ink)':'var(--sub)'; }
+
+/* ---------- 모델 ---------- */
+let landmarker = null, modelLoaded = '', vision = null;
+async function loadModel(){
+  const want = SET.model || 'lite';
+  if (landmarker && modelLoaded === want) return;
+  setStatus('동작 인식 모델을 불러오는 중이에요...');
+  vision = vision || await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  const url = `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${want}/float16/1/pose_landmarker_${want}.task`;
+  const opts = d => ({ baseOptions:{ modelAssetPath:url, delegate:d }, runningMode:'VIDEO', numPoses:1, minPoseDetectionConfidence:0.4, minPosePresenceConfidence:0.4, minTrackingConfidence:0.4 });
+  try{ landmarker = await PoseLandmarker.createFromOptions(vision, opts('GPU')); }
+  catch(e){ landmarker = await PoseLandmarker.createFromOptions(vision, opts('CPU')); }
+  modelLoaded = want;
+  setStatus('준비됐어요. [전체 화면으로 측정]을 누르고 노란 선을 출발선에 맞춰 주세요.');
+}
+
+/* ---------- 카메라 ---------- */
+let stream = null, facing = 'environment', camOn = false, mirrored = false, lastTs = 0;
+async function startCam(){
+  try{ await loadModel(); }catch(e){ setStatus('동작 인식 모델을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); return false; }
+  if (stream && !camLive(stream)){ try{ stream.getTracks().forEach(t => t.stop()); }catch(e){} stream = null; }
+  try{ if (!camLive(stream)) stream = await camOpen(facing); }
+  catch(e){ if (e && e.name === 'NotAllowedError') camHint('blocked'); setStatus(camFailMsg(e)); return false; }
+  stream.getVideoTracks().forEach(t => t.onended = () => { camOn = false; });
+  const v = $('video'); v.srcObject = stream; await v.play().catch(()=>{});
+  camOn = true; mirrored = facing === 'user';
+  $('stage').classList.toggle('mirror', mirrored);
+  $('emptyMsg').hidden = true; $('btnCam').textContent = '카메라 끄기';
+  $('btnFlip').disabled = false; $('btnLine').disabled = false;
+  setStatus('노란 선을 바닥의 출발선에 맞춰 주세요. 선은 손가락으로 끌어서 옮겨요.');
+  frameLoop();
+  return true;
+}
+function stopCam(){
+  if (run) cancelRun('측정을 멈췄어요.');
+  camOn = false; if (stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; }
+  $('video').srcObject = null; $('btnCam').textContent = '카메라 켜기';
+  $('btnFlip').disabled = true; $('btnLine').disabled = true;
+  $('emptyMsg').hidden = false; drawOverlay(null);
+}
+window.addEventListener('pagehide', () => { try{ if (stream) stream.getTracks().forEach(t=>t.stop()); }catch(e){} });
+
+/* ---------- 장면마다: 몸통 위치 찾기 ---------- */
+// 몸통 = 어깨 두 점과 엉덩이 두 점의 가운데 (화면 가로 0~1, 거울 없이 실제 방향)
+function torsoOf(lm){
+  const ids = [11,12,23,24].filter(i => (lm[i].visibility ?? 1) > 0.3);
+  if (ids.length < 2) return null;
+  return { x: ids.reduce((s,i) => s + lm[i].x, 0) / ids.length, y: ids.reduce((s,i) => s + lm[i].y, 0) / ids.length };
+}
+let lastLm = null, lastTorso = null, lastSeen = 0;
+function frameLoop(){
+  if (!camOn) return;
+  const v = $('video');
+  const step = (now, meta) => {
+    if (!camOn) return;
+    if (v.readyState >= 2 && landmarker){
+      // 장면이 찍힌 시각(가능하면 카메라가 알려 주는 시각)
+      const tCap = (meta && meta.captureTime ? meta.captureTime : now) / 1000;
+      let ts = now; if (ts <= lastTs) ts = lastTs + 1; lastTs = ts;
+      let r = null; try{ r = landmarker.detectForVideo(v, ts); }catch(e){}
+      const lm = r && r.landmarks && r.landmarks[0];
+      lastLm = lm || null; lastTorso = lm ? torsoOf(lm) : null; if (lastTorso) lastSeen = tCap;
+      onSample(tCap, lastTorso, v);
+      drawOverlay(lm);
+    }
+    if ('requestVideoFrameCallback' in v) v.requestVideoFrameCallback(step); else requestAnimationFrame(t => step(t, null));
+  };
+  if ('requestVideoFrameCallback' in v) v.requestVideoFrameCallback(step); else requestAnimationFrame(t => step(t, null));
+}
+
+/* ---------- 출발선 (끌어서 맞추기) ---------- */
+const screenToVid = x => mirrored ? 1 - x : x;
+function stageX(e){ const r = $('stage').getBoundingClientRect(), v = $('video');
+  // object-fit:contain 으로 그려진 실제 영상 영역 안의 가로 위치(0~1)
+  const vw = v.videoWidth || 16, vh = v.videoHeight || 9, s = Math.min(r.width / vw, r.height / vh), dw = vw * s, ox = (r.width - dw) / 2;
+  return Math.max(0.02, Math.min(0.98, (e.clientX - r.left - ox) / dw)); }
+let dragging = false;
+$('stage').addEventListener('pointerdown', e => { if (!camOn || (run && run.state !== 'setup') || e.target.closest('button, .ctl, .msg, .cnt, .trips, .timer')) return;   // 버튼을 누를 때는 선을 옮기지 않아요
+  dragging = true; $('stage').setPointerCapture(e.pointerId); PICK.line = screenToVid(stageX(e)); LS.set('pick', PICK); });
+$('stage').addEventListener('pointermove', e => { if (!dragging) return; PICK.line = screenToVid(stageX(e)); });
+$('stage').addEventListener('pointerup', () => { if (dragging){ dragging = false; LS.set('pick', PICK); } });
+$('btnLine').onclick = () => { PICK.line = 0.5; LS.set('pick', PICK); };
+
+/* ---------- 신호음 ---------- */
+let actx = null;
+function audio(){ try{ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); }catch(e){} return actx; }
+// 소리가 실제로 나는 순간(performance.now 기준 초)을 돌려줘요
+function beep(freq = 880, dur = 0.15){
+  const c = audio(); if (!c) return performance.now() / 1000;
+  const o = c.createOscillator(), g = c.createGain(), vol = Number(SET.beep) || 1;
+  o.type = 'square'; o.frequency.value = freq; g.gain.value = 0.25 * vol;
+  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur);
+  return performance.now() / 1000 + (c.outputLatency || c.baseLatency || 0);
+}
+function say(t){ try{ if (!('speechSynthesis' in window)) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 1.1; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+
+/* ---------- 측정 ---------- */
+// run.state: setup(선 뒤에 서기) → ready/armed(신호 기다림·스스로 출발 기다림) → running → done
+let run = null, timerIv = 0, wakeLock = null;
+const MARGIN = 0.012;               // 선 근처에서 흔들려도 통과로 세지 않게 (화면 가로의 1.2%)
+const GAP = 0.5;                    // 통과 사이 최소 간격(초) — 선을 넘어 바로 도는 경우도 있어서 짧게
+const TURN_ZONE = 0.09;             // 선에서 돌 때 몸통이 이만큼(화면 가로의 9%) 안에 들어오면 돈 것으로 봐요
+function hud(cnt, msg, big){ if (cnt != null) $('fCnt').innerHTML = cnt; if (msg != null) $('fMsg').textContent = msg; $('fBig').textContent = big || ''; }
+// 전체 화면: 버튼을 누른 그 순간에 바로 요청해야 휴대폰이 허락해요 (카메라를 켜기 전에)
+function enterFull(){
+  document.body.classList.add('filming');
+  try{
+    const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!document.fullscreenElement && req){
+      const p = req.call(el, { navigationUI:'hide' });
+      if (p && p.then) p.then(() => { try{ screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); }catch(e){} }).catch(() => {});
+    }
+  }catch(e){}
+  try{ if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(w => wakeLock = w).catch(() => {}); }catch(e){}
+}
+function exitFull(){
+  document.body.classList.remove('filming');
+  try{ screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); }catch(e){}
+  try{ if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); }catch(e){}
+  if (wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock = null; }
+}
+async function filming(on){ if (on) enterFull(); else exitFull(); }
+// 전체 화면 준비: 노란 선을 맞추고 [측정 시작]
+let prepOn = false;
+function prepButtons(running){
+  $('fGo').hidden = running; $('fLine').hidden = running;
+  $('fStop').textContent = running ? '그만하기' : '닫기';
+}
+async function openPrep(){
+  enterFull(); prepOn = true; audio();
+  $('result').hidden = true; prepButtons(false);
+  $('tripsBadge').textContent = `${KIND(PICK.trips)} · ${START_NAME(PICK.start)}`; $('tripsBadge').classList.add('show');
+  $('timer').classList.remove('show');
+  hud('출발선 맞추기', '노란 선을 손가락으로 끌어서 바닥의 출발선에 맞춘 뒤 [측정 시작]을 눌러요', '');
+  if (!camOn || !camLive(stream)){ camOn = false; hud(null, '카메라를 켜는 중이에요...', ''); const ok = await startCam(); if (!ok){ hud(null, $('status').textContent, ''); return; }
+    hud(null, '노란 선을 손가락으로 끌어서 바닥의 출발선에 맞춘 뒤 [측정 시작]을 눌러요', ''); }
+}
+function closePrep(msg){ prepOn = false; if (run) cancelRun(msg); else { exitFull(); $('tripsBadge').classList.remove('show'); $('timer').classList.remove('show'); hud('준비', '', ''); if (msg) setStatus(msg); } }
+const sideOf = x => x == null ? 0 : (x > PICK.line + MARGIN ? 1 : x < PICK.line - MARGIN ? -1 : 0);
+async function beginRun(){
+  if (!document.body.classList.contains('filming')) enterFull();
+  if (!camOn){ const ok = await startCam(); if (!ok) return; }
+  prepButtons(true);
+  audio();   // 누르는 순간 소리를 켜 둬요 (휴대폰은 눌러야 소리가 나요)
+  freeRun();
+  const trips = Number(PICK.trips);
+  run = { state:'setup', trips, start:PICK.start, hist:[], cross:[], shots:[], home:0, okSince:0, t0:null, name:$('runner').value.trim() };
+  $('result').hidden = true;
+  $('tripsBadge').textContent = `${KIND(PICK.trips)} · ${START_NAME(PICK.start)}`; $('tripsBadge').classList.add('show');
+  $('timer').textContent = '0.00'; $('timer').classList.add('show');
+  hud('준비', '출발선 뒤에 서 주세요 (몸이 노란 선 한쪽에 다 있게)', '');
+}
+function cancelRun(msg){
+  clearInterval(timerIv); timerIv = 0;
+  if (run && run.iv) clearTimeout(run.iv);
+  run = null;
+  if (prepOn && document.body.classList.contains('filming')){   // 전체 화면은 그대로 두고 다시 준비
+    prepButtons(false); $('timer').classList.remove('show');
+    hud('출발선 맞추기', (msg ? msg + ' ' : '') + '[측정 시작]을 누르면 다시 재요', '');
+    if (msg) setStatus(msg); return;
+  }
+  exitFull();
+  $('timer').classList.remove('show'); $('tripsBadge').classList.remove('show'); hud('준비', '', '');
+  if (msg) setStatus(msg);
+}
+function freeRun(){ if (run && run.shots) run.shots.forEach(s => { try{ s.bmp && s.bmp.close && s.bmp.close(); }catch(e){} }); }
+function onSample(t, torso, v){
+  if (!run) return;
+  const x = torso ? torso.x : null;
+  run.hist.push({ t, x }); if (run.hist.length > 90) run.hist.shift();
+  const sd = sideOf(x);
+  if (run.state === 'setup'){
+    if (run.fsUntil && t < run.fsUntil) return;   // 부정 출발 안내를 잠깐 보여 줘요
+    // 몸이 선 한쪽에 0.8초 동안 있으면 그쪽이 출발 쪽
+    if (!sd){ run.home = 0; run.okSince = 0; hud('준비', x == null ? '화면에 사람이 보이지 않아요. 출발선 뒤에 서 주세요' : '노란 선에서 한 걸음 뒤로 서 주세요', ''); return; }
+    if (sd !== run.home){ run.home = sd; run.okSince = t; }
+    if (t - run.okSince < 0.8){ hud('준비', '좋아요, 그대로 서 있어요…', ''); return; }
+    run.side = run.home;   // 지금 몸이 있는 쪽
+    if (run.start === 'app') appSignal(); else { run.state = 'armed'; hud('스스로 출발', '준비되면 출발하세요! 선을 넘는 순간부터 재요', ''); say('준비되면 출발하세요'); }
+    return;
+  }
+  if (run.state === 'ready'){
+    // 신호 전에 선을 넘으면 부정 출발
+    if (sd === -run.home){ clearTimeout(run.iv); try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){} beep(300, 0.5); say('부정 출발');
+      hud('부정 출발!', '신호 전에 선을 넘었어요. 출발선 뒤로 돌아가면 다시 시작해요', '부정 출발'); run.state = 'setup'; run.okSince = 0; run.home = 0; run.fsUntil = t + 2.5; run.fouls = (run.fouls || 0) + 1; }
+    return;
+  }
+  if (run.state !== 'armed' && run.state !== 'running') return;
+  // 2회 왕복의 중간: 몸통이 선을 다 넘지 않고 선 가까이에서 돌아 다시 나가도 '선에서 돌기'로 세요
+  if (run.state === 'running' && run.side === -run.home && (x == null || (x - PICK.line) * -run.home > 0.18)) run.far = true;   // 반환점 쪽으로 멀리 갔다 옴
+  if (run.state === 'running' && x != null && run.side === -run.home && run.far){
+    const lastC = run.cross.length ? run.cross[run.cross.length - 1] : (run.start === 'self' ? { t:run.t0, out:true } : null);
+    const backs = run.cross.filter(c => !c.out).length;
+    if (lastC && lastC.out && backs < run.trips - 1){
+      const d = (x - PICK.line) * -run.home;           // 선에서 반환점 쪽으로 떨어진 거리(화면 가로 비율)
+      if (run.minD == null || d < run.minD){ run.minD = d; run.minT = t; }
+      if (run.minD < TURN_ZONE && d > run.minD + 0.03 && run.minT - lastC.t > GAP){
+        const tr = run.minT; run.minD = null; run.far = false;
+        run.cross.push({ t:tr, out:false, turn:true }, { t:tr, out:true, turn:true });
+        snapShot(v, `${backs + 1}번째 왕복 끝 (선에서 돌기)`, tr - run.t0);
+        hud(`${KIND(String(run.trips))}`, `${backs + 1}번째 왕복 끝! 한 번 더`, '');
+        return;
+      }
+    }
+  }
+  // 통과: 확실히 반대쪽으로 넘어갔을 때
+  if (sd !== 0 && sd !== run.side){
+    const tc = crossTime(run.hist, PICK.line);
+    run.side = sd;
+    if (tc == null) return;
+    const out = sd === -run.home;    // 출발 쪽 → 반대쪽 = 나가는 통과
+    // 나가기·돌아오기는 번갈아 나와야 하고, 너무 짧은 간격의 통과는 흔들림이라 빼요
+    const prevC = run.cross.length ? run.cross[run.cross.length - 1] : (run.state === 'running' && run.start === 'self' ? { t:run.t0, out:true } : null);
+    if (prevC && (prevC.out === out || tc - prevC.t < GAP)) return;
+    if (!prevC && run.state === 'running' && !out) return;
+    if (run.state === 'armed'){
+      if (!out) return;
+      run.t0 = tc; run.state = 'running'; run.far = false; run.minD = null; startTimer();
+      snapShot(v, '출발 (선 통과)', 0);
+      hud(`${KIND(String(run.trips))}`, '달려요! 반환점을 돌아 다시 선을 지나요', '');
+      return;
+    }
+    if (tc < run.t0) return;
+    run.cross.push({ t:tc, out }); run.minD = null; run.far = false;
+    const backs = run.cross.filter(c => !c.out).length;
+    snapShot(v, out ? `${backs + 1}번째 왕복 시작` : `${backs}번째 왕복 끝`, tc - run.t0);
+    if (!out && backs >= run.trips) finish(tc);
+    else hud(`${KIND(String(run.trips))}`, out ? '반환점을 돌아 다시 와요!' : `${backs}번째 왕복 끝! 한 번 더`, '');
+  }
+  if (run && run.state === 'running' && t - run.t0 > 60) cancelRun('60초가 지나서 측정을 멈췄어요.');
+}
+// 몸통이 선을 지난 시각: 선 양쪽의 가장 가까운 두 장면 사이를 직선으로 이어서 계산
+function crossTime(h, L){
+  for (let i = h.length - 1; i > 0; i--){
+    const a = h[i-1], b = h[i]; if (a.x == null || b.x == null) continue;
+    if ((a.x - L) * (b.x - L) <= 0 && a.x !== b.x) return a.t + (L - a.x) / (b.x - a.x) * (b.t - a.t);
+  }
+  // 사람이 잠깐 안 보였다면 선 양쪽의 마지막·처음 장면 사이로
+  let j = -1; for (let i = h.length - 1; i >= 0; i--) if (h[i].x != null && Math.sign(h[i].x - L) !== Math.sign(h[h.length-1].x - L)){ j = i; break; }
+  if (j < 0) return h.length ? h[h.length-1].t : null;
+  const a = h[j], b = h[h.length-1]; return a.t + (L - a.x) / ((b.x - a.x) || 1) * (b.t - a.t);
+}
+function appSignal(){
+  run.state = 'ready';
+  hud('준비', '', '준비'); say('준비');
+  run.iv = setTimeout(() => { if (!run || run.state !== 'ready') return;
+    hud('차렷', '', '차렷'); say('차렷');
+    run.iv = setTimeout(() => { if (!run || run.state !== 'ready') return;
+      run.t0 = beep(1200, 0.35); run.state = 'running'; startTimer();
+      hud(`${KIND(String(run.trips))}`, '출발!', '출발!'); setTimeout(() => { if ($('fBig').textContent === '출발!') $('fBig').textContent = ''; }, 800);
+    }, 1200 + Math.random() * 1000);   // 차렷 뒤 1.2~2.2초 사이 아무 때나 (미리 뛰지 않게)
+  }, 1500);
+}
+function startTimer(){ clearInterval(timerIv); timerIv = setInterval(() => { if (run && run.t0 != null) $('timer').textContent = Math.max(0, performance.now()/1000 - run.t0).toFixed(2); }, 37); }
+function snapShot(v, label, tRel){
+  if (!run) return;
+  const L = PICK.line, x = lastTorso ? lastTorso.x : null;
+  const W = 360, H = Math.round(W * (v.videoHeight || 9) / (v.videoWidth || 16));
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  try{ g.drawImage(v, 0, 0, W, H); }catch(e){}
+  g.strokeStyle = '#FFD84D'; g.lineWidth = 3; g.beginPath(); g.moveTo(L*W, 0); g.lineTo(L*W, H); g.stroke();
+  if (x != null && lastTorso){ g.fillStyle = '#FF8A4C'; g.beginPath(); g.arc(x*W, lastTorso.y*H, 7, 0, 7); g.fill(); }
+  run.shots.push({ url: c.toDataURL('image/jpeg', 0.75), label, t:tRel });
+}
+function finish(tEnd){
+  clearInterval(timerIv); timerIv = 0;
+  const lag = run.start === 'app' ? (Number(SET.lag) || 0) : 0;
+  const total = Math.max(0, tEnd - run.t0 - lag);
+  run.state = 'done'; run.total = total;
+  $('timer').textContent = total.toFixed(2);
+  beep(1500, 0.12); setTimeout(() => beep(1500, 0.12), 180);
+  hud('도착!', `${total.toFixed(2)}초`, '도착!'); say(`${total.toFixed(2)}초`);
+  const R = run;
+  setTimeout(() => { prepOn = false; exitFull(); $('timer').classList.remove('show'); $('tripsBadge').classList.remove('show'); hud('준비', '', ''); showResult(R); }, 1600);
+}
+
+/* ---------- 결과 ---------- */
+let last = null;
+function showResult(R){
+  last = R; run = null;
+  const lag = R.start === 'app' ? (Number(SET.lag) || 0) : 0;
+  $('rKind').textContent = `${R.name ? R.name + ' · ' : ''}10m 왕복달리기 ${KIND(String(R.trips))} · ${START_NAME(R.start)}`;
+  $('rTime').textContent = R.total.toFixed(2);
+  const prev = LS.get('records', []).filter(r => r.trips === String(R.trips) && (!R.name || r.name === R.name)).map(r => Number(r.time)).filter(isFinite);
+  $('rSub').textContent = prev.length ? `${R.name || '이 기기'}의 지금까지 최고 ${Math.min(...prev).toFixed(2)}초 · ${R.total < Math.min(...prev) ? '새 최고 기록이에요! 🏅' : `최고보다 ${(R.total - Math.min(...prev)).toFixed(2)}초 느려요`}` : '첫 기록이에요. [기록 저장]을 눌러 남겨 두세요.';
+  // 구간: 나가는 통과와 돌아오는 통과
+  const rows = []; let prevT = 0, n = 0;
+  const marks = R.cross.map(c => ({ ...c, rel: c.t - R.t0 - lag }));
+  for (const c of marks){ if (!c.out){ n++; rows.push(`<div class="split"><span>${n}번째 왕복 (20m)</span><b>${(c.rel - prevT).toFixed(2)}초</b></div>`); prevT = c.rel; } }
+  $('splits').innerHTML = rows.join('') + `<div class="split"><span>합계</span><b>${R.total.toFixed(2)}초</b></div>` + (R.start === 'app' && lag ? `<p class="note">카메라 지연 보정 ${lag.toFixed(2)}초를 뺐어요.</p>` : '');
+  $('shots').innerHTML = R.shots.map(s => `<figure><img src="${s.url}" alt="${esc(s.label)}"><figcaption>${esc(s.label)} · ${Math.max(0, s.t - lag).toFixed(2)}초</figcaption></figure>`).join('') || '<p class="note">사진이 없어요.</p>';
+  $('realRec').value = ''; $('memo').value = ''; $('saveStatus').textContent = '';
+  $('result').hidden = false;
+  setStatus(`${KIND(String(R.trips))} 기록 ${R.total.toFixed(2)}초`);
+  setTimeout(() => $('result').scrollIntoView({ behavior:'smooth', block:'start' }), 60);
+}
+function dateStr(d = new Date()){ const p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+async function save(){
+  const R = last; if (!R) return;
+  const name = $('runner').value.trim() || R.name;
+  if (!name){ $('saveStatus').textContent = '위쪽 이름 칸에 학생 이름을 넣어 주세요.'; $('runner').focus(); return; }
+  const real = $('realRec').value.trim() === '' ? '' : Number($('realRec').value).toFixed(2);
+  const splits = []; let p = 0; const lag = R.start === 'app' ? (Number(SET.lag) || 0) : 0;
+  for (const c of R.cross) if (!c.out){ const rel = c.t - R.t0 - lag; splits.push((rel - p).toFixed(2)); p = rel; }
+  const rec = { date: dateStr(), name, trips: String(R.trips), start: R.start, time: R.total.toFixed(2), splits, real, memo: $('memo').value.trim() };
+  const list = LS.get('records', []); list.push(rec); LS.set('records', list.slice(-1000));
+  renderToday();
+  if (!SET.api){ $('saveStatus').textContent = '이 기기에 저장했어요. (구글 시트를 연결하면 선생님께도 모여요)'; afterSave(); return; }
+  $('btnSave').disabled = true; $('saveStatus').textContent = '저장하는 중이에요...';
+  const row = { '날짜':rec.date, '이름':rec.name, '종목':'10m 왕복달리기 ' + KIND(rec.trips), '출발 방식':START_NAME(rec.start), '기록(초)':rec.time };
+  splits.forEach((s, i) => row[`${i+1}번째 왕복(초)`] = s);
+  row['스톱워치 기록(초)'] = rec.real; row['메모'] = rec.memo;
+  try{
+    const r = await (await fetch(SET.api, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ key: SET.key || '', action:'record', sheet:'10m 왕복달리기 기록', row }) })).json();
+    $('saveStatus').textContent = r.ok ? '이 기기와 구글 시트에 저장했어요.' : '이 기기에는 저장했어요. 시트 저장은 실패: ' + (r.error||'');
+  }catch(e){ $('saveStatus').textContent = '이 기기에는 저장했어요. 시트에 연결하지 못했어요.'; }
+  $('btnSave').disabled = false; afterSave();
+}
+function afterSave(){ $('btnSave').textContent = '저장됨 ✓'; setTimeout(() => $('btnSave').textContent = '기록 저장', 1800); }
+function renderToday(){
+  const today = dateStr().slice(0, 10), rows = LS.get('records', []).filter(r => r.date.startsWith(today));
+  $('todayCard').hidden = !rows.length;
+  $('todayList').innerHTML = rows.slice().reverse().map(r => `<div class="today"><span>${esc(r.name)} · ${r.trips === '2' ? '2회' : '1회'} 왕복 · ${r.start === 'self' ? '스스로' : '신호'}</span><b>${esc(r.time)}초</b></div>`).join('');
+}
+async function ping(){
+  if (!SET.api){ conn(false,'시트 미연결'); return; }
+  try{ const u = new URL(SET.api); u.searchParams.set('key', SET.key||''); const r = await (await fetch(u, { cache:'no-store' })).json(); conn(!!r.ok, r.ok ? '시트 연결됨' : '학교 코드 확인'); }
+  catch(e){ conn(false,'시트 연결 실패'); }
+}
+
+/* ---------- 그리기 ---------- */
+function drawOverlay(lm){
+  const v = $('video'), c = $('overlay');
+  if (c.width !== (v.videoWidth || 640) || c.height !== (v.videoHeight || 360)){ c.width = v.videoWidth || 640; c.height = v.videoHeight || 360; }
+  const g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H);
+  if (!camOn) return;
+  // 출발선
+  const X = PICK.line * W;
+  g.fillStyle = 'rgba(255,216,77,.16)'; g.fillRect(X - MARGIN*W, 0, MARGIN*2*W, H);
+  g.strokeStyle = '#FFD84D'; g.lineWidth = Math.max(3, W/220); g.setLineDash([]); g.beginPath(); g.moveTo(X, 0); g.lineTo(X, H); g.stroke();
+  g.save(); if (mirrored){ g.translate(W, 0); g.scale(-1, 1); }
+  g.restore();
+  if (lm){
+    proDraw(g, lm.map(p => ({ x:p.x*W, y:p.y*H, v:p.visibility ?? 1 })), { color:'#FF8A4C', left:'#4FC3F7', lw: Math.max(2, W/520) });
+    const t = torsoOf(lm);
+    if (t){ g.fillStyle = '#FF8A4C'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(t.x*W, t.y*H, Math.max(8, W/90), 0, 7); g.fill(); g.stroke(); }
+  }
+}
+
+/* ---------- 기록 화면 ---------- */
+function renderHistory(){
+  const tr = $('hTrips').value, rows = LS.get('records', []).filter(r => r.trips === tr);
+  const best = {}; rows.forEach(r => { const t = Number(r.time); if (!best[r.name] || t < best[r.name].t) best[r.name] = { t, d:r.date }; });
+  const names = Object.keys(best).sort((a, b) => best[a].t - best[b].t);
+  $('bestList').innerHTML = names.length ? names.map((n, i) => `<div class="today"><span>${i+1}. ${esc(n)} <small style="color:var(--sub)">${esc(best[n].d.slice(5,10))}</small></span><b>${best[n].t.toFixed(2)}초</b></div>`).join('') : '<p class="note">아직 기록이 없어요.</p>';
+  $('recList').innerHTML = rows.slice(-50).reverse().map(r => `<div class="rec-item"><div class="d"><small>${esc(r.date.slice(5,7))}월</small><b>${esc(String(Number(r.date.slice(8,10))))}</b></div>
+    <div class="m"><strong>${esc(r.name)} · ${esc(r.time)}초${r.real ? ` (스톱워치 ${esc(r.real)}초)` : ''}</strong><span>${START_NAME(r.start)}${r.splits && r.splits.length > 1 ? ' · 구간 ' + r.splits.map(esc).join(' / ') : ''}${r.memo ? ' · ' + esc(r.memo) : ''}</span></div></div>`).join('');
+}
+
+/* ---------- 화면 연결 ---------- */
+function renderPick(){
+  const seg = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  seg('segTrips', PICK.trips); seg('segStart', PICK.start);
+  $('guide').innerHTML = `<b>설치</b>: 휴대폰을 출발선 옆 3~5m에 <b>가로로</b> 세워, 출발선이 화면 가운데쯤 오고 선 앞뒤로 2~3m가 보이게 해요. 노란 선을 끌어서 바닥의 출발선에 맞춰요.<br>`
+    + (PICK.start === 'app' ? '<b>앱 신호 출발</b>: "준비 → 차렷 → 삐!" 소리에 출발해요. 소리 전에 선을 넘으면 부정 출발이에요.' : '<b>스스로 출발</b>: 준비되면 아무 때나 출발해요. 몸통이 선을 처음 넘는 순간부터 재요.')
+    + `<br><b>${KIND(PICK.trips)}</b>: ${PICK.trips === '2' ? '반환점(10m)을 두 번 다녀와서 출발선을 지나면 끝나요.' : '반환점(10m)을 한 번 다녀와서 출발선을 지나면 끝나요.'} 측정할 때는 한 명씩, 다른 학생은 화면 밖에 있어요.`;
+}
+$('segTrips').onclick = e => { const b = e.target.closest('[data-v]'); if (!b || run) return; PICK.trips = b.dataset.v; LS.set('pick', PICK); renderPick(); };
+$('segStart').onclick = e => { const b = e.target.closest('[data-v]'); if (!b || run) return; PICK.start = b.dataset.v; LS.set('pick', PICK); renderPick(); };
+$('runner').value = LS.get('runner', '');
+$('runner').onchange = () => LS.set('runner', $('runner').value.trim());
+$('btnCam').onclick = () => camOn ? stopCam() : startCam();
+$('btnRun').onclick = () => { if (run) cancelRun('측정을 멈췄어요.'); else openPrep(); };
+$('fGo').onclick = () => { audio(); beginRun(); };
+$('fLine').onclick = () => { PICK.line = 0.5; LS.set('pick', PICK); };
+$('fStop').onclick = () => { if (run) cancelRun('측정을 멈췄어요.'); else closePrep(); };
+$('btnFlip').onclick = async () => { facing = facing === 'environment' ? 'user' : 'environment'; stopCam(); await startCam(); };
+$('btnSave').onclick = save;
+$('btnAgain').onclick = () => { $('result').hidden = true; window.scrollTo({ top:0 }); openPrep(); };
+$('hTrips').onchange = renderHistory;
+$('btnClear').onclick = () => { const b = $('btnClear'); if (b.dataset.c !== '1'){ b.dataset.c = '1'; b.textContent = '한 번 더 누르면 지워요'; setTimeout(()=>{ b.dataset.c=''; b.textContent='모두 지우기'; }, 3000); return; }
+  LS.set('records', []); b.dataset.c=''; b.textContent='모두 지우기'; renderHistory(); renderToday(); };
+function fillSettings(){ $('sApi').value = SET.api; $('sKey').value = SET.key || ''; $('sModel').value = SET.model; $('sLag').value = SET.lag; $('sBeep').value = String(SET.beep); }
+$('btnSaveSet').onclick = () => {
+  const lag = Number($('sLag').value);
+  SET = { api:$('sApi').value.trim(), key:$('sKey').value.trim(), model:$('sModel').value, lag: isFinite(lag) ? Math.max(0, Math.min(0.3, lag)) : 0, beep:Number($('sBeep').value) || 1 };
+  LS.set('settings', SET); shareSheet(); $('setStatus').textContent = '저장했어요.'; ping();
+  if (modelLoaded && modelLoaded !== SET.model){ landmarker = null; loadModel().catch(()=>{}); }
+};
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['analyze','history','settings'].forEach(t => $('tab-'+t).hidden = t !== b.dataset.tab);
+  if (b.dataset.tab === 'history'){ $('hTrips').value = PICK.trips; renderHistory(); }
+  if (b.dataset.tab === 'settings') fillSettings();
+  window.scrollTo(0, 0);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && run && run.state !== 'done') cancelRun('화면을 벗어나서 측정을 멈췄어요.'); });
+// 뒤로 가기 등으로 전체 화면을 나가면: 측정 전이면 닫고, 달리는 중이면 화면에 꽉 찬 채로 계속 재요
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) return; if (!run && prepOn) closePrep(); else if (run && run.state !== 'running' && run.state !== 'done'){ prepOn = false; cancelRun('측정을 멈췄어요.'); } });
+renderPick(); renderToday(); ping();
+loadModel().catch(() => setStatus('동작 인식 모델을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'));
+window.__sh = { get run(){ return run; }, get last(){ return last; }, PICK, SET, crossTime };
+
+</script>
+</body>
+</html>
