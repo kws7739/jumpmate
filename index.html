@@ -2,23 +2,64 @@
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14233F"><title>점프메이트</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;
-  background:#f3f6fb;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1f2a37}
-h1{margin:0 0 4px;font-size:26px} p{margin:0 0 8px;color:#6b7685;text-align:center} p.sub{margin:-8px 0 0;font-size:14px;font-weight:700;color:#3d7bff}
-a{display:flex;align-items:center;gap:14px;width:100%;max-width:420px;box-sizing:border-box;padding:20px;border-radius:22px;background:#fff;
-  text-decoration:none;color:inherit;box-shadow:0 4px 18px rgba(31,42,55,.08);font-weight:800;font-size:20px}
-a span{font-size:40px} a small{display:block;font-weight:500;font-size:14px;color:#6b7685}
-.cam{width:100%;max-width:420px;box-sizing:border-box;padding:16px 18px;border-radius:22px;background:#eef4ff;border:2px solid #cfe0ff}
-.cam b.t{display:block;font-size:17px;margin-bottom:4px}
-.cam button{margin-top:10px;width:100%;border:0;border-radius:14px;padding:13px;font-family:inherit;font-weight:800;font-size:16px;background:#3d7bff;color:#fff;cursor:pointer}
+html{min-height:100%;background:linear-gradient(160deg,#1a0b2e,#2e0b1f)}
+:root{--c1:#ff7a1a;--c2:#ff3d6e;--c3:#ffd23f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 18px 40px;
+  background:transparent;color:#1f2a37;overflow-x:hidden;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.55;z-index:-1;animation:float 14s ease-in-out infinite alternate}
+.b1{width:340px;height:340px;background:var(--c1);top:-80px;left:-100px}
+.b2{width:300px;height:300px;background:var(--c2);top:35%;right:-120px;animation-delay:-4s}
+.b3{width:280px;height:280px;background:var(--c3);bottom:-90px;left:10%;animation-delay:-8s;opacity:.4}
+@keyframes float{to{transform:translate(40px,60px) scale(1.15)}}
+.hero{text-align:center;color:#fff;margin:6px 0 4px;width:100%;max-width:440px}
+.badge{display:inline-block;padding:5px 14px;border-radius:99px;font-size:12px;font-weight:900;letter-spacing:.25em;color:#fff;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));background-size:200% 100%;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+h1{margin:12px 0 6px;font-size:44px;line-height:1.1;font-weight:900;letter-spacing:-.02em;
+  background:linear-gradient(90deg,#fff,var(--c3),#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite;
+  filter:drop-shadow(0 4px 18px rgba(0,0,0,.35))}
+.hero p{margin:0;color:rgba(255,255,255,.85);font-size:15px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 4px}
+.chips span{padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12.5px;font-weight:700;backdrop-filter:blur(6px)}
+p.ask{margin:6px 0 0;color:#fff;font-weight:800;font-size:17px}
+p{text-align:center}
+a.sp{position:relative;display:flex;align-items:center;gap:14px;width:100%;max-width:440px;padding:16px 16px 16px 14px;border-radius:24px;
+  background:rgba(255,255,255,.96);text-decoration:none;color:inherit;font-weight:900;font-size:20px;overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,.28);transition:transform .15s,box-shadow .15s;animation:pop .5s both}
+a.sp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--g)}
+a.sp:hover{transform:translateY(-3px) scale(1.015);box-shadow:0 16px 36px rgba(0,0,0,.35)} a.sp:active{transform:scale(.97)}
+a.sp .ic{flex:none;width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:var(--g);box-shadow:0 6px 14px rgba(0,0,0,.18)}
+a.sp .tx{flex:1;min-width:0} a.sp small{display:block;font-weight:600;font-size:13.5px;color:#6b7685;line-height:1.45;margin-top:2px}
+a.sp .go{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#fff;background:var(--g)}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.cam,.qr{width:100%;max-width:440px;padding:18px;border-radius:24px;background:rgba(255,255,255,.96);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.cam b.t,.qr b.t{display:block;font-size:17px;margin-bottom:4px}
+.cam button{margin-top:10px;width:100%;border:0;border-radius:14px;padding:13px;font-family:inherit;font-weight:800;font-size:16px;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--c1),var(--c2))}
 .cam button.ok{background:#0e8a59}
-.cam ol{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.6;color:#33404f}
+.cam ol{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.6;color:#33404f;text-align:left}
 .cam small{display:block;margin-top:8px;font-size:12.5px;color:#6b7685}
+.qr{text-align:center}
+.qr .box{width:200px;height:200px;margin:8px auto;padding:8px;border-radius:16px;background:#fff;box-shadow:0 0 0 4px var(--c1),0 0 0 8px var(--c2)}
+.qr .box svg,#qrBig .box svg{width:100%;height:100%;display:block}
+.qr .u{font-size:13px;color:var(--c1);word-break:break-all;margin-top:10px}
+.qr button{margin-top:10px;width:100%;border:0;border-radius:14px;padding:12px;font-family:inherit;font-weight:800;font-size:15px;color:#fff;cursor:pointer;background:#1f2a37}
+.qrtop{border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 16px;font-family:inherit;font-weight:800;font-size:14px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;backdrop-filter:blur(6px)}
+#qrBig{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:99;cursor:pointer;padding:20px}
+#qrBig .box{width:min(80vw,72vh);height:min(80vw,72vh)}
+#qrBig h2{margin:0;font-size:clamp(22px,4vw,40px)}#qrBig p{margin:0;font-size:clamp(14px,2vw,22px)}
+.foot{color:rgba(255,255,255,.55);font-size:12px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
-<h1>점프메이트</h1><p class="sub">제자리 멀리뛰기 · 서전트 점프 · 10m 왕복달리기</p><p>무엇을 할까요?</p>
-<a href="longjump.html"><span>🦘</span><div>제자리 멀리뛰기<small>자세 분석 · 거리 기록 측정 (측면 촬영)</small></div></a>
-<a href="sargent.html"><span>⬆️</span><div>서전트 점프<small>자세 분석 · 높이 기록 측정 (정면 · 측면 촬영)</small></div></a>
-<a href="shuttle.html"><span>🏃</span><div>10m 왕복달리기<small>1회 · 2회 왕복 기록 측정 (앱 신호 · 스스로 출발)</small></div></a>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<header class="hero"><span class="badge">JUMP MATE</span><h1>점프메이트</h1>
+<p>뛰고 달리면 자세 분석과 기록 측정을 한 번에</p>
+<div class="chips"><span>🦘 멀리뛰기</span><span>⬆️ 서전트 점프</span><span>⏱️ 왕복달리기</span></div></header>
+<p class="ask">무엇을 할까요?</p>
+<a class="sp" href="longjump.html" style="--g:linear-gradient(135deg,#ffb03b,#ff6a00);animation-delay:0.00s"><span class="ic">🦘</span><div class="tx">제자리 멀리뛰기<small>자세 분석 · 거리 기록 측정 (측면 촬영)</small></div><span class="go">›</span></a>
+<a class="sp" href="sargent.html" style="--g:linear-gradient(135deg,#4facfe,#a24bff);animation-delay:0.07s"><span class="ic">⬆️</span><div class="tx">서전트 점프<small>자세 분석 · 높이 기록 측정 (정면 · 측면 촬영)</small></div><span class="go">›</span></a>
+<a class="sp" href="shuttle.html" style="--g:linear-gradient(135deg,#ff6b9a,#ff3d3d);animation-delay:0.14s"><span class="ic">🏃</span><div class="tx">10m 왕복달리기<small>1회 · 2회 왕복 기록 측정 (앱 신호 · 스스로 출발)</small></div><span class="go">›</span></a>
 <div class="cam" id="cam">
   <b class="t">📷 카메라 항상 허용하기 (처음 한 번)</b>
   <div id="camState" style="font-size:14px;color:#33404f">아래 버튼을 누르고 허용하면 모든 종목에서 다시 묻지 않아요.</div>
@@ -29,7 +70,7 @@ a span{font-size:40px} a small{display:block;font-weight:500;font-size:14px;colo
 <script>
 // 학생용 연결 링크(?sheet=…)로 들어오면 이 폰에 시트 주소를 기억해요
 try{ const q = new URLSearchParams(location.search); if(q.get("sheet")){ localStorage.setItem("jumpmate_sheet", JSON.stringify({ url:q.get("sheet"), key:q.get("k") || "" }));
-  const n = document.createElement("p"); n.textContent = "📗 선생님 구글 시트에 연결됐어요"; n.style.cssText = "color:#0e8a59;font-weight:700"; document.body.insertBefore(n, document.body.children[2]); } }catch(e){}
+  const n = document.createElement("p"); n.textContent = "📗 선생님 구글 시트에 연결됐어요"; n.style.cssText = "color:#0e8a59;font-weight:700"; n.style.cssText = "color:#7dffb2;font-weight:800;margin:0"; document.querySelector(".hero").after(n); } }catch(e){}
 
 // ---- 카메라 항상 허용 ----
 (function(){
@@ -54,5 +95,5 @@ try{ const q = new URLSearchParams(location.search); if(q.get("sheet")){ localSt
   };
 })();
 </script>
-<p style="font-size:12px;margin-top:8px">Made by 곰팅이73</p>
+<p class="foot">Made by 곰팅이73</p>
 </body></html>
